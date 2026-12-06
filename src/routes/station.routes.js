@@ -1,23 +1,16 @@
 /**
- * Stations, their docks and bike availability.
+ * /api/stations
  *
- * Placeholder router: index.js mounts it at /api/stations, so this file must
- * exist for the API to start. It declares no endpoints yet.
- *
- * Replace the catch-all below with the real routes as the user stories
- * are implemented, for example:
- *
- *   router.post('/login', authController.login);
+ * Reading the map needs any signed-in account; changing it needs an admin.
+ * The middleware chain runs left to right, so authorize always sees the
+ * req.user that authenticate has just set.
  */
 const router = require('express').Router();
+const ctrl = require('../controllers/station.controller');
+const { authenticate, authorize } = require('../middleware/auth');
 
-// Until the real endpoints land, any request here is answered with 501
-// rather than falling through to the generic 404, so a caller can tell
-// "not built yet" apart from "wrong URL".
-router.use((req, res) => {
-  res.status(501).json({
-    error: `Not implemented: /api/stations${req.path === '/' ? '' : req.path}`,
-  });
-});
+router.get('/', authenticate, ctrl.list); // US-07 map with occupancy
+router.get('/:id', authenticate, ctrl.getOne);
+router.post('/', authenticate, authorize('admin'), ctrl.create); // US-25 add a station
 
 module.exports = router;

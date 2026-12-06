@@ -1,23 +1,29 @@
 /**
- * Bikes, smart lock state and QR code lookup.
+ * /api/bikes
  *
- * Placeholder router: index.js mounts it at /api/bikes, so this file must
- * exist for the API to start. It declares no endpoints yet.
- *
- * Replace the catch-all below with the real routes as the user stories
- * are implemented, for example:
- *
- *   router.post('/login', authController.login);
+ * Three different callers reach this router, each with its own middleware:
+ *   authenticate               any signed-in rider or admin
+ *   authenticate + authorize   admins only
+ *   deviceAuth                 the bike's own lock or GPS unit, which has
+ *                              no account and sends x-device-key instead
  */
 const router = require('express').Router();
+const ctrl = require('../controllers/bike.controller');
+const { authenticate, authorize } = require('../middleware/auth');
+const deviceAuth = require('../middleware/deviceAuth');
 
-// Until the real endpoints land, any request here is answered with 501
-// rather than falling through to the generic 404, so a caller can tell
-// "not built yet" apart from "wrong URL".
-router.use((req, res) => {
-  res.status(501).json({
-    error: `Not implemented: /api/bikes${req.path === '/' ? '' : req.path}`,
-  });
-});
+// Device endpoints come first: their paths are more specific than /:id and
+// they must not accidentally be matched by a JWT-protected route.
+router.get('/:id/lock-status', deviceAuth, ctrl.lockStatus); // lock polls: open or shut?
+router.post('/:id/location', deviceAuth, ctrl.reportLocation); // device writes lat, lng
+
+router.get('/', authenticate, ctrl.list); // list and filter
+router.get('/:id', authenticate, ctrl.getOne);
+router.get('/:id/location', authenticate, ctrl.getLocation); // US-09 app reads lat, lng
+
+router.post('/:id/unlock', authenticate, authorize('rider'), ctrl.unlock); // US-08
+
+router.post('/', authenticate, authorize('admin'), ctrl.create); // US-25 add bike + QR
+router.patch('/:id/status', authenticate, authorize('admin'), ctrl.updateStatus); // US-24
 
 module.exports = router;
