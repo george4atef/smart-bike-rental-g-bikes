@@ -39,9 +39,17 @@ function authenticate(req, res, next) {
  */
 const authorize =
   (...roles) =>
-  (req, res, next) =>
-    roles.includes(req.user.role)
+  (req, res, next) => {
+    // authenticate sets req.user. If a route ever lists authorize without it,
+    // fail closed with a 401 rather than throwing on undefined and returning
+    // a 500 that looks like a server fault.
+    if (!req.user) {
+      return res.status(401).json({ error: 'Missing token' });
+    }
+
+    return roles.includes(req.user.role)
       ? next()
       : res.status(403).json({ error: 'Forbidden: insufficient role' });
+  };
 
 module.exports = { authenticate, authorize };
