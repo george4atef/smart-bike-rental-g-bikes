@@ -12,6 +12,7 @@ Software Engineering - GIU Cairo - Milestone 2
 | Anthony Fady Safwat | 19007401 | Member |
 | Patrick Hatem Halim | 19006916 | Member |
 | Norelden Mahmoud Mohamed | 19008129 | Member |
+| Mohamed Ehab Askander | 14002590 | Member |
 
 ## ERD
 Editable diagram: [erd.drawio](docs/erd.drawio)
