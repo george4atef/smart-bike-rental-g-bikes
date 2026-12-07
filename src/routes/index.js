@@ -8,6 +8,8 @@ const router = require('express').Router();
 
 router.use('/auth', require('./auth.routes'));
 router.use('/users', require('./user.routes'));
+router.use('/wallet', require('./wallet.routes'));
+router.use('/verifications', require('./verification.routes'));
 router.use('/stations', require('./station.routes'));
 router.use('/bikes', require('./bike.routes'));
 router.use('/rentals', require('./rental.routes'));
