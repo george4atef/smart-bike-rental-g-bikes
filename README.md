@@ -133,6 +133,7 @@ same keys with placeholder values.
 
 ## Postman
 
+- **Postman workspace:** https://www.postman.com/george-4-atefs-team/my-workspace
 - **Collection:** [`postman/smart-bike-rental.postman_collection.json`](postman/smart-bike-rental.postman_collection.json)
   (Collection v2.1 format, in this repository — import the file directly, no Postman
   account needed)
