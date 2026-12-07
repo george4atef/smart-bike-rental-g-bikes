@@ -1,23 +1,22 @@
-/**
- * Admin-only management: pricing, promotions and damage reports.
- *
- * Placeholder router: index.js mounts it at /api/admin, so this file must
- * exist for the API to start. It declares no endpoints yet.
- *
- * Replace the catch-all below with the real routes as the user stories
- * are implemented, for example:
- *
- *   router.post('/login', authController.login);
- */
 const router = require('express').Router();
+const ctrl = require('../controllers/admin.controller');
+const { authenticate, authorize } = require('../middleware/auth');
 
-// Until the real endpoints land, any request here is answered with 501
-// rather than falling through to the generic 404, so a caller can tell
-// "not built yet" apart from "wrong URL".
-router.use((req, res) => {
-  res.status(501).json({
-    error: `Not implemented: /api/admin${req.path === '/' ? '' : req.path}`,
-  });
-});
+// Everything in this router is admin-only.
+router.use(authenticate, authorize('admin'));
+
+router.get('/pricing-rules', ctrl.listPricingRules);
+router.post('/pricing-rules', ctrl.createPricingRule);
+
+router.get('/promotions', ctrl.listPromotions);
+router.post('/promotions', ctrl.createPromotion);
+router.patch('/promotions/:promotionId/status', ctrl.setPromotionStatus);
+router.post('/promotions/:promotionId/levels/:membershipLevelId', ctrl.attachPromotionLevel);
+router.delete('/promotions/:promotionId/levels/:membershipLevelId', ctrl.detachPromotionLevel);
+
+router.get('/membership-levels', ctrl.listMembershipLevels);
+router.patch('/membership-levels/:membershipLevelId', ctrl.editMembershipLevel);
+
+router.get('/membership-levels/rider-check', ctrl.listRiderMembershipCheck);
 
 module.exports = router;
