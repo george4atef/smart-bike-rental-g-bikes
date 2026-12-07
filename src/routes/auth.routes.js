@@ -22,17 +22,19 @@ const { authenticate } = require('../middleware/auth');
  */
 const exposeCodes = process.env.NODE_ENV !== 'production';
 
-/** POST /api/auth/register - create a rider account and send a phone code. */
+/**
+ * POST /api/auth/register - create a rider account and its wallet.
+ *
+ * Since Milestone 3 a rider registers with name, email and password only. The
+ * username and phone number are optional and set later through the users
+ * module, so no verification code is sent here.
+ */
 router.post('/register', async (req, res, next) => {
   try {
-    const { username, password, phone_number } = req.body ?? {};
-    const { user, code } = await authService.register({ username, password, phone_number });
+    const { full_name, email, password } = req.body ?? {};
+    const { user } = await authService.register({ full_name, email, password });
 
-    res.status(201).json({
-      user,
-      message: 'Account created. Verify your phone number to finish signing up.',
-      ...(exposeCodes && { verification_code: code }),
-    });
+    res.status(201).json({ user, message: 'Account created.' });
   } catch (err) {
     next(err);
   }
@@ -41,8 +43,8 @@ router.post('/register', async (req, res, next) => {
 /** POST /api/auth/verify-phone - confirm the code that was sent (US-02). */
 router.post('/verify-phone', async (req, res, next) => {
   try {
-    const { username, code } = req.body ?? {};
-    await authService.verifyPhone({ username, code });
+    const { email, code } = req.body ?? {};
+    await authService.verifyPhone({ email, code });
 
     res.json({ message: 'Phone number verified' });
   } catch (err) {
@@ -51,18 +53,20 @@ router.post('/verify-phone', async (req, res, next) => {
 });
 
 /**
- * POST /api/auth/resend-code - issue a new code.
+ * POST /api/auth/resend-code - send a code to the phone number on the account.
  *
- * Answers the same way whether or not the username exists, so it cannot be
- * used to find out which accounts are registered.
+ * Answers the same way whether or not the account exists, has a phone number
+ * or is already verified, so it cannot be used to find out which accounts are
+ * registered.
  */
 router.post('/resend-code', async (req, res, next) => {
   try {
-    const { username } = req.body ?? {};
-    const code = await authService.resendCode(username);
+    const { email } = req.body ?? {};
+    const code = await authService.resendCode(email);
 
     res.json({
-      message: 'If that account exists and is unverified, a new code has been sent.',
+      message:
+        'If that account exists, has a phone number and is unverified, a code has been sent.',
       ...(exposeCodes && code && { verification_code: code }),
     });
   } catch (err) {
@@ -70,11 +74,11 @@ router.post('/resend-code', async (req, res, next) => {
   }
 });
 
-/** POST /api/auth/login - exchange a username and password for a JWT. */
+/** POST /api/auth/login - exchange an email and password for a JWT. */
 router.post('/login', async (req, res, next) => {
   try {
-    const { username, password } = req.body ?? {};
-    const { token, user } = await authService.login({ username, password });
+    const { email, password } = req.body ?? {};
+    const { token, user } = await authService.login({ email, password });
 
     res.json({ token, user });
   } catch (err) {

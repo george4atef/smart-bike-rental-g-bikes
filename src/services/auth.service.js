@@ -7,8 +7,8 @@
  *
  * Errors are thrown as HttpError, never written to `res`. middleware/
  * errorHandler.js turns them into JSON, and it already maps PostgreSQL's
- * unique-violation code (23505) to a 409, so a duplicate username or phone
- * number does not need to be checked with a SELECT first.
+ * unique-violation code (23505) to a 409, so a duplicate email does not need
+ * to be checked with a SELECT first.
  */
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
@@ -29,29 +29,34 @@ const CODE_TTL_MINUTES = 10;
 
 /** Columns that are safe to send to a client: never password_hash. */
 const PUBLIC_USER_COLUMNS = `
-  user_id, username, phone_number, role,
+  user_id, full_name, email, username, phone_number, role,
   is_phone_verified, account_status, membership_level_id, created_at
 `;
 
 /**
  * Reject input the database would reject anyway, but with a clear message.
  *
- * The CHECK constraints are the real guard. This only turns what would be a
- * confusing database error into a 400 that says which field was wrong.
+ * Milestone 3 registers by email: 04_milestone3_migration.sql makes email and
+ * full_name NOT NULL and makes username and phone_number optional, which the
+ * rider sets later through the users module.
  */
-function assertRegistration({ username, password, phone_number }) {
-  if (typeof username !== 'string' || username.trim().length < 3) {
-    throw new HttpError(400, 'username must be at least 3 characters');
+function assertRegistration({ full_name, email, password }) {
+  if (typeof full_name !== 'string' || full_name.trim().length < 2) {
+    throw new HttpError(400, 'full_name is required');
   }
-  if (username.length > 50) {
-    throw new HttpError(400, 'username must be at most 50 characters');
+  if (full_name.length > 100) {
+    throw new HttpError(400, 'full_name must be at most 100 characters');
+  }
+  // Deliberately loose: one @, something either side, no whitespace. Anything
+  // stricter rejects addresses that are in fact valid.
+  if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new HttpError(400, 'email must be a valid email address');
+  }
+  if (email.length > 255) {
+    throw new HttpError(400, 'email must be at most 255 characters');
   }
   if (typeof password !== 'string' || password.length < 8) {
     throw new HttpError(400, 'password must be at least 8 characters');
-  }
-  // Egyptian numbers in the seed data are stored as +201000000001.
-  if (typeof phone_number !== 'string' || !/^\+?[0-9]{10,15}$/.test(phone_number)) {
-    throw new HttpError(400, 'phone_number must be 10 to 15 digits, optionally starting with +');
   }
 }
 
@@ -80,17 +85,21 @@ async function insertVerificationCode(client, userId) {
 }
 
 /**
- * Create a rider account, its wallet and its first phone code (US-01, US-02).
+ * Create a rider account and its wallet (US-01).
  *
- * All three in one transaction: every rider in the seed data owns a wallet,
- * including the unverified one, so a half-created account with no wallet is
- * not a state the rest of the system expects to meet.
+ * Both in one transaction: every rider in the seed data owns a wallet,
+ * including the unverified one, so a rider without one is not a state the
+ * rest of the system expects to meet.
+ *
+ * No phone code is sent here. Since Milestone 3 a rider registers without a
+ * phone number and adds one later, so there is nothing to send a code to yet;
+ * verifyPhone and resendCode handle it once a number exists.
  *
  * `role` is deliberately not taken from the request. An admin account is made
  * by an admin, not by anyone who can reach the public registration endpoint.
  */
-async function register({ username, password, phone_number }) {
-  assertRegistration({ username, password, phone_number });
+async function register({ full_name, email, password }) {
+  assertRegistration({ full_name, email, password });
 
   const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
   const client = await pool.connect();
@@ -99,18 +108,17 @@ async function register({ username, password, phone_number }) {
     await client.query('BEGIN');
 
     const { rows } = await client.query(
-      `INSERT INTO users (username, password_hash, phone_number)
+      `INSERT INTO users (full_name, email, password_hash)
        VALUES ($1, $2, $3)
        RETURNING ${PUBLIC_USER_COLUMNS}`,
-      [username.trim(), passwordHash, phone_number],
+      [full_name.trim(), email.trim().toLowerCase(), passwordHash],
     );
     const user = rows[0];
 
     await client.query('INSERT INTO wallets (user_id) VALUES ($1)', [user.user_id]);
-    const code = await insertVerificationCode(client, user.user_id);
 
     await client.query('COMMIT');
-    return { user, code };
+    return { user };
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;
@@ -120,27 +128,29 @@ async function register({ username, password, phone_number }) {
   }
 }
 
-/** Look up a user by username, including the hash, for internal use only. */
-async function findByUsername(username) {
+/** Look up a user by email, including the hash, for internal use only. */
+async function findByEmail(email) {
   const { rows } = await pool.query(
-    `SELECT ${PUBLIC_USER_COLUMNS}, password_hash FROM users WHERE username = $1`,
-    [username],
+    `SELECT ${PUBLIC_USER_COLUMNS}, password_hash FROM users WHERE email = $1`,
+    [typeof email === 'string' ? email.trim().toLowerCase() : email],
   );
   return rows[0];
 }
 
 /**
- * Issue a new code for a rider who did not receive or already used theirs.
+ * Issue a verification code for the phone number on a rider's account.
  *
- * Old rows are left in place: phone_verifications is the record of every code
- * sent, and verify-phone only ever looks at the newest unused one.
+ * Returns null, rather than throwing, when the account does not exist, has no
+ * phone number yet, or is already verified: a different answer for each would
+ * tell a caller which accounts exist.
+ *
+ * Old rows are left in place. phone_verifications is the record of every code
+ * sent, and verifyPhone only ever looks at the newest unused one.
  */
-async function resendCode(username) {
-  const user = await findByUsername(username);
+async function resendCode(email) {
+  const user = await findByEmail(email);
 
-  // Deliberately not 404: that would confirm which usernames exist to anyone
-  // who can call this endpoint.
-  if (!user || user.is_phone_verified) {
+  if (!user || !user.phone_number || user.is_phone_verified) {
     return null;
   }
 
@@ -158,9 +168,9 @@ async function resendCode(username) {
  * Only the newest unused code counts, and only before it expires, so an old
  * code that was never used cannot be replayed later.
  */
-async function verifyPhone({ username, code }) {
-  if (typeof username !== 'string' || typeof code !== 'string') {
-    throw new HttpError(400, 'username and code are required');
+async function verifyPhone({ email, code }) {
+  if (typeof email !== 'string' || typeof code !== 'string') {
+    throw new HttpError(400, 'email and code are required');
   }
 
   const client = await pool.connect();
@@ -172,13 +182,18 @@ async function verifyPhone({ username, code }) {
     // the nullable side of a LEFT JOIN, and the user row has to be locked even
     // when no usable code exists.
     const { rows: userRows } = await client.query(
-      'SELECT user_id, is_phone_verified FROM users WHERE username = $1 FOR UPDATE',
-      [username],
+      `SELECT user_id, phone_number, is_phone_verified
+         FROM users WHERE email = $1 FOR UPDATE`,
+      [email.trim().toLowerCase()],
     );
 
     const user = userRows[0];
     if (!user) throw new HttpError(404, 'No such user');
     if (user.is_phone_verified) throw new HttpError(409, 'Phone number is already verified');
+    // Since Milestone 3 a rider can exist with no phone number at all.
+    if (!user.phone_number) {
+      throw new HttpError(409, 'No phone number on this account; add one before verifying');
+    }
 
     // Newest unused code that has not expired. Older rows stay as the record
     // of what was sent, but can no longer be used.
@@ -219,17 +234,17 @@ async function verifyPhone({ username, code }) {
 /**
  * Check a password and return a signed token (US-03, US-04).
  *
- * A wrong username and a wrong password give the same 401 on purpose: a
- * different message for each would tell an attacker which usernames exist.
+ * A wrong email and a wrong password give the same 401 on purpose: a
+ * different message for each would tell an attacker which accounts exist.
  *
  * The payload is { sub, role } because that is what middleware/auth.js reads.
  */
-async function login({ username, password }) {
-  if (typeof username !== 'string' || typeof password !== 'string') {
-    throw new HttpError(400, 'username and password are required');
+async function login({ email, password }) {
+  if (typeof email !== 'string' || typeof password !== 'string') {
+    throw new HttpError(400, 'email and password are required');
   }
 
-  const user = await findByUsername(username);
+  const user = await findByEmail(email);
 
   // Hash a throwaway value when the user does not exist, so that a missing
   // account does not answer measurably faster than a wrong password.
@@ -237,7 +252,7 @@ async function login({ username, password }) {
   const passwordMatches = await bcrypt.compare(password, hash);
 
   if (!user || !passwordMatches) {
-    throw new HttpError(401, 'Incorrect username or password');
+    throw new HttpError(401, 'Incorrect email or password');
   }
   if (user.account_status === 'suspended') {
     throw new HttpError(403, 'Account is suspended');
