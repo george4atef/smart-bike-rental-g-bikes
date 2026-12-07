@@ -1,23 +1,11 @@
 /**
- * Registration, login and token handling.
- *
- * Placeholder router: index.js mounts it at /api/auth, so this file must
- * exist for the API to start. It declares no endpoints yet.
- *
- * Replace the catch-all below with the real routes as the user stories
- * are implemented, for example:
- *
- *   router.post('/login', authController.login);
+ * /api/auth - the only two public endpoints in the API.
+ * Everything else requires the token these return.
  */
 const router = require('express').Router();
+const ctrl = require('../controllers/auth.controller');
 
-// Until the real endpoints land, any request here is answered with 501
-// rather than falling through to the generic 404, so a caller can tell
-// "not built yet" apart from "wrong URL".
-router.use((req, res) => {
-  res.status(501).json({
-    error: `Not implemented: /api/auth${req.path === '/' ? '' : req.path}`,
-  });
-});
+router.post('/register', ctrl.register); // US-01 create an account
+router.post('/login', ctrl.login); // US-03 log in
 
 module.exports = router;
