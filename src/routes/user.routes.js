@@ -1,23 +1,14 @@
 /**
- * Rider profile, phone and ID verification, and wallet.
- *
- * Placeholder router: index.js mounts it at /api/users, so this file must
- * exist for the API to start. It declares no endpoints yet.
- *
- * Replace the catch-all below with the real routes as the user stories
- * are implemented, for example:
- *
- *   router.post('/login', authController.login);
+ * /api/users - the signed-in rider's own record.
+ * Every route needs a valid token; none of them takes a user id, because
+ * the id always comes from the token.
  */
 const router = require('express').Router();
+const ctrl = require('../controllers/user.controller');
+const { authenticate } = require('../middleware/auth');
 
-// Until the real endpoints land, any request here is answered with 501
-// rather than falling through to the generic 404, so a caller can tell
-// "not built yet" apart from "wrong URL".
-router.use((req, res) => {
-  res.status(501).json({
-    error: `Not implemented: /api/users${req.path === '/' ? '' : req.path}`,
-  });
-});
+router.get('/me', authenticate, ctrl.getMe); // own profile
+router.patch('/me', authenticate, ctrl.updateMe); // update name, phone
+router.get('/me/stats', authenticate, ctrl.getMyStats); // US-22 km, CO2, kcal
 
 module.exports = router;
