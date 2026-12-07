@@ -1,23 +1,14 @@
 /**
- * Read-only access to the database reporting views.
+ * /api/reports
  *
- * Placeholder router: index.js mounts it at /api/reports, so this file must
- * exist for the API to start. It declares no endpoints yet.
- *
- * Replace the catch-all below with the real routes as the user stories
- * are implemented, for example:
- *
- *   router.post('/login', authController.login);
+ * Any rider may file a report; only an admin may read or close them.
  */
 const router = require('express').Router();
+const ctrl = require('../controllers/report.controller');
+const { authenticate, authorize } = require('../middleware/auth');
 
-// Until the real endpoints land, any request here is answered with 501
-// rather than falling through to the generic 404, so a caller can tell
-// "not built yet" apart from "wrong URL".
-router.use((req, res) => {
-  res.status(501).json({
-    error: `Not implemented: /api/reports${req.path === '/' ? '' : req.path}`,
-  });
-});
+router.post('/', authenticate, ctrl.create); // US-21 report a damaged bike
+router.get('/', authenticate, authorize('admin'), ctrl.list); // US-24 all reports
+router.patch('/:id/resolve', authenticate, authorize('admin'), ctrl.resolve); // US-24
 
 module.exports = router;
