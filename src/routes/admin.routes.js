@@ -6,15 +6,8 @@ const { authenticate, authorize } = require('../middleware/auth');
 // Everything in this router is admin-only.
 router.use(authenticate, authorize('admin'));
 
-// GET /stats belongs to the damage-reports branch, which also brings
-// controllers/report.controller.js. Adding the route before that file exists
-// made this require fail and stopped the whole API from starting, so it is
-// re-added there, in the same change that brings the controller:
-//
-//   const reportCtrl = require('../controllers/report.controller');
-//   router.get('/stats', reportCtrl.fleetStats);
+router.get('/stats', reportCtrl.fleetStats); // fleet statistics
 
-router.get('/stats', reportCtrl.fleetStats);
 router.get('/pricing-rules', ctrl.listPricingRules);
 router.post('/pricing-rules', ctrl.createPricingRule);
 

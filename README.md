@@ -133,14 +133,25 @@ same keys with placeholder values.
 
 ## Postman
 
-- **Share link:** `<paste the Postman share link here>`
-- **Exported collection:** [`postman/smart-bike-rental.postman_collection.json`](postman/smart-bike-rental.postman_collection.json) (v2.1)
+- **Postman workspace:** https://www.postman.com/george-4-atefs-team/my-workspace
+- **Collection:** [`postman/smart-bike-rental.postman_collection.json`](postman/smart-bike-rental.postman_collection.json)
+  (Collection v2.1 format, in this repository — import the file directly, no Postman
+  account needed)
 
 Import the file, set the collection variables `baseUrl` and `deviceKey`
 (`deviceKey` must equal `DEVICE_KEY` in your `.env`), and run the folders in
 order in the Collection Runner.
 
-44 requests in 7 folders, 62 assertions, all passing. 19 of the requests are
+Last run: **44 requests, 62 assertions, 0 failures**, against a database with
+`schema/01` to `schema/05` applied. Reproduce it without the Postman GUI with:
+
+```bash
+npx newman run postman/smart-bike-rental.postman_collection.json \
+  --env-var baseUrl=http://localhost:3000/api \
+  --env-var deviceKey="$DEVICE_KEY"
+```
+
+44 requests in 7 folders, 62 assertions. 19 of the requests are
 negative tests: no token (401), wrong role (403), fake QR code (400), a second
 unlock of the same bike (409), coordinates out of range (400), and a JWT used
 on a device-only route (401).
