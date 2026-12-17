@@ -1,0 +1,48 @@
+# Frontend - Smart Bike Rental (Milestone 4)
+
+React single-page app (Vite) that installs as a PWA. It talks only to the Express API from Milestone 3.
+
+## How to run
+
+```bash
+cd frontend
+npm install
+cp .env.example .env      # set VITE_API_URL if the API is not on localhost:3000
+npm run dev               # http://localhost:5173
+```
+
+Start the API first (`npm start` in the repo root). Demo logins: `rider.demo@giu.edu` and `admin.one@giu.edu`, password `password123`.
+
+PWA check: `npm run build` then `npm run preview`, and open DevTools -> Application.
+
+Deployed link: <paste the HTTPS link here>
+
+## Pages and user stories
+
+User stories are taken from the Milestone 3 route comments; check them against the Milestone 1 list.
+
+| Page | Route | API calls | Access | Story | Owner |
+|---|---|---|---|---|---|
+| Register | /register | POST /api/auth/register | public | US-01 | Sara Sameh Nosir |
+| Login | /login | POST /api/auth/login | public | US-03 | Sara Sameh Nosir |
+| Stations | /stations | GET /api/stations | rider | US-07 | Patrick Hatem Halim |
+| Bikes | /bikes | GET /api/bikes | rider | US-07 | Patrick Hatem Halim |
+| Unlock (QR) | /unlock/:bikeId | POST /api/bikes/:id/unlock | rider | US-08 | Norelden Mahmoud Mohamed |
+| Active ride + summary | /ride | GET /api/rentals/active, GET /api/bikes/:id/location, POST /api/rentals/:id/end | rider | US-09, US-14 | Norelden Mahmoud Mohamed |
+| History | /history | GET /api/rentals/history | rider | US-22 | Anthony Fady Safwat |
+| Profile and stats | /profile | GET/PATCH /api/users/me, GET /api/users/me/stats | rider | US-22 | Anthony Fady Safwat |
+| Report damage | /report | POST /api/reports | rider | US-21 | Anthony Fady Safwat |
+| Admin: stations | /admin/stations | GET/POST /api/stations | admin | US-25 | Habiba Ahmed Gharabawy |
+| Admin: bikes | /admin/bikes | GET/POST /api/bikes, PATCH /api/bikes/:id/status | admin | US-24, US-25 | Habiba Ahmed Gharabawy |
+| Admin: reports | /admin/reports | GET /api/reports, PATCH /api/reports/:id/resolve | admin | US-24 | Habiba Ahmed Gharabawy |
+| Admin: statistics | /admin/stats | GET /api/admin/stats | admin | US-__ | Habiba Ahmed Gharabawy |
+| Offline page | /offline.html | none (static) | public | PWA | Mohamed Ehab Askander |
+
+## Structure
+
+- `src/api/client.js` - Axios instance, attaches the JWT, sends the rider to /login on a 401.
+- `src/context/AuthContext.jsx` and `src/components/ProtectedRoute.jsx` - login state, rider/admin route guard.
+- `vite.config.js` - PWA manifest and Workbox caching (only GET requests are cached).
+- `public/offline.html`, `OfflineBanner.jsx`, `InstallButton.jsx` - offline and install features.
+
+Hiding a page in React is only for user experience; the real protection is the `authenticate` and `authorize('admin')` middleware on the API.
