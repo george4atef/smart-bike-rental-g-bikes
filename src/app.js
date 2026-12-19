@@ -14,8 +14,13 @@ const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
 
-// The React front end of Milestone 4 will call this API from another origin.
-app.use(cors());
+// The React front end calls this API from another origin. In production set
+// CORS_ORIGIN to the deployed front end address (comma separated if several);
+// without it every origin is allowed, which is fine for local development.
+const allowedOrigins = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim())
+  : true;
+app.use(cors({ origin: allowedOrigins }));
 
 // Parse JSON request bodies into req.body.
 app.use(express.json());
