@@ -15,11 +15,11 @@ Start the API first (`npm start` in the repo root). Demo logins: `rider.demo@giu
 
 PWA check: `npm run build` then `npm run preview`, and open DevTools -> Application.
 
-Deployed link: <paste the HTTPS link here>
+Deployed link: not deployed. The app runs locally with the steps above. Offline mode and install work on `localhost` after `npm run build` and `npm run preview`. For an HTTPS host, `netlify.toml` and `render.yaml` are in the repo (PR #24).
 
 ## Pages and user stories
 
-User stories are taken from the Milestone 3 route comments; check them against the Milestone 1 list.
+User stories are taken from the Milestone 3 route comments.
 
 | Page | Route | API calls | Access | Story | Owner |
 |---|---|---|---|---|---|
@@ -35,7 +35,7 @@ User stories are taken from the Milestone 3 route comments; check them against t
 | Admin: stations | /admin/stations | GET/POST /api/stations | admin | US-25 | Habiba Ahmed Gharabawy |
 | Admin: bikes | /admin/bikes | GET/POST /api/bikes, PATCH /api/bikes/:id/status | admin | US-24, US-25 | Habiba Ahmed Gharabawy |
 | Admin: reports | /admin/reports | GET /api/reports, PATCH /api/reports/:id/resolve | admin | US-24 | Habiba Ahmed Gharabawy |
-| Admin: statistics | /admin/stats | GET /api/admin/stats | admin | US-__ | Habiba Ahmed Gharabawy |
+| Admin: statistics | /admin/stats | GET /api/admin/stats | admin | none (fleet overview endpoint added in Milestone 3) | Habiba Ahmed Gharabawy |
 | Offline page | /offline.html | none (static) | public | PWA | Mohamed Ehab Askander |
 
 ## Structure
