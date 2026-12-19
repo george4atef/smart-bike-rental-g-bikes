@@ -1,0 +1,31 @@
+# Netlify: React front end + the Express API as one function, one address.
+[build]
+  base = "."
+  command = "npm install --prefix frontend && npm run build --prefix frontend"
+  publish = "frontend/dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+  VITE_API_URL = "/api"
+
+[functions]
+  node_bundler = "esbuild"
+  included_files = ["src/**"]
+
+# API calls go to the function.
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/api/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/health"
+  to = "/.netlify/functions/api/health"
+  status = 200
+
+# Every other path returns index.html so reloads and deep links work.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
