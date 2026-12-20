@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import Brand from '../components/Brand.jsx';
 import { errorMessage } from '../api/client.js';
 
 export default function Register() {
@@ -32,7 +33,8 @@ export default function Register() {
   };
 
   return (
-    <main className="page">
+    <main className="page auth">
+      <Brand subtitle="Create your rider account" />
       <h1>Create account</h1>
       <form className="card" onSubmit={submit}>
         <label htmlFor="name">Full name</label>

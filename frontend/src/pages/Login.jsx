@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { errorMessage } from '../api/client.js';
+import Brand from '../components/Brand.jsx';
 import InstallButton from '../components/InstallButton.jsx';
 
 export default function Login() {
@@ -29,8 +30,9 @@ export default function Login() {
   };
 
   return (
-    <main className="page">
-      <h1>Smart Bike Rental</h1>
+    <main className="page auth">
+      <Brand subtitle="Smart bike rental for GIU" />
+      <h1>Sign in</h1>
       <form className="card" onSubmit={submit}>
         <label htmlFor="email">Email</label>
         <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
