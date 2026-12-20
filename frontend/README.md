@@ -35,7 +35,7 @@ User stories are taken from the Milestone 3 route comments.
 | Admin: stations | /admin/stations | GET/POST /api/stations | admin | US-25 | Habiba Ahmed Gharabawy |
 | Admin: bikes | /admin/bikes | GET/POST /api/bikes, PATCH /api/bikes/:id/status | admin | US-24, US-25 | Habiba Ahmed Gharabawy |
 | Admin: reports | /admin/reports | GET /api/reports, PATCH /api/reports/:id/resolve | admin | US-24 | Habiba Ahmed Gharabawy |
-| Admin: statistics | /admin/stats | GET /api/admin/stats | admin | none (fleet overview endpoint added in Milestone 3) | Habiba Ahmed Gharabawy |
+| Admin: statistics | /admin/stats | GET /api/admin/stats | admin | US-23, US-25 | Habiba Ahmed Gharabawy |
 | Offline page | /offline.html | none (static) | public | PWA | Mohamed Ehab Askander |
 
 ## Structure
