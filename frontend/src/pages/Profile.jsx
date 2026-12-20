@@ -34,8 +34,8 @@ export default function Profile() {
       <h1>Profile</h1>
       {stats && (
         <div className="grid2">
-          <div className="card stat"><b>{stats.total_rides}</b>rides</div>
-          <div className="card stat"><b>{stats.total_distance_km.toFixed(1)}</b>km</div>
+          <div className="card stat"><b>{stats.total_rides}</b>{stats.total_rides === 1 ? 'ride' : 'rides'}</div>
+          <div className="card stat"><b>{Number(stats.total_distance_km).toFixed(2)}</b>km</div>
           <div className="card stat"><b>{stats.total_co2_saved_kg}</b>kg CO2 saved</div>
           <div className="card stat"><b>{Math.round(stats.total_calories_burned)}</b>kcal</div>
         </div>

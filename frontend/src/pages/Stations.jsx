@@ -38,7 +38,7 @@ export default function Stations() {
           {shown.map((s) => (
             <CircleMarker key={s.station_id} center={[s.lat, s.lng]} radius={10}
               pathOptions={{ color: '#B8812A', fillColor: '#B8812A', fillOpacity: 0.8 }}>
-              <Popup>{s.name}<br />{s.available_bikes} bikes free</Popup>
+              <Popup>{s.name}<br />{s.available_bikes} {s.available_bikes === 1 ? 'bike' : 'bikes'} free</Popup>
             </CircleMarker>
           ))}
         </MapContainer>
@@ -48,7 +48,7 @@ export default function Stations() {
         <div className="card row" key={s.station_id}>
           <div>
             <b>{s.name}</b>
-            <div className="muted">{s.available_bikes} bikes free, {s.free_docks} free docks</div>
+            <div className="muted">{s.available_bikes} {s.available_bikes === 1 ? 'bike' : 'bikes'} free, {s.free_docks} free {s.free_docks === 1 ? 'dock' : 'docks'}</div>
           </div>
           <Link className="btn ghost" to={`/bikes?station_id=${s.station_id}`}>Bikes</Link>
         </div>
