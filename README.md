@@ -67,6 +67,7 @@ All 27 stories of the final Milestone 1 backlog are covered by at least one enti
 | `schema/03_seed_data.sql` | Sample rows for every table |
 | `schema/04_milestone3_migration.sql` | Milestone 3: adds `lock_state`, `email`, the `qr_codes` table and the trip metrics (see below) |
 | `schema/05_demo_accounts.sql` | Milestone 3: the demo admin and rider the Postman collection logs in as |
+| `schema/06_single_station.sql` | Milestone 4 (optional): keeps only the Main Gate station and moves its bikes there. Run last, after 05. Skip it to keep all three seed stations |
 
 #### How to run the schema scripts
 1. In pgAdmin 4, create an empty database named `smart_bike_rental`.
