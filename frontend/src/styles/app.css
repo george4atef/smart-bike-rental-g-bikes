@@ -60,3 +60,11 @@ input[type="checkbox"] { accent-color: var(--gold); width: 20px; height: 20px; }
 .wallet-balance { display: flex; flex-direction: column; gap: 2px; background: radial-gradient(260px 120px at 100% 0, rgba(184,129,42,.5), transparent 70%), var(--ink-soft); color: #fff; }
 .wallet-balance .muted { color: #cbbf9f; }
 .wallet-balance b { font-size: 2.1rem; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+
+/* Mobile-native baseline */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
+button, a, [role="button"], .btn { touch-action: manipulation; }
+button, .btn, .navbar a { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.navbar { bottom: max(10px, env(safe-area-inset-bottom)); }
+main.page { padding-top: max(20px, env(safe-area-inset-top)); padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+.banner { padding-top: calc(9px + env(safe-area-inset-top)); }
