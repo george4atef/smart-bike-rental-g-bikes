@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import client, { errorMessage } from '../api/client.js';
 
 export default function History() {
@@ -26,6 +27,7 @@ export default function History() {
               {r.duration_minutes} min, {Number(r.distance_km ?? 0).toFixed(2)} km, {Number(r.total_cost ?? 0).toFixed(2)} EGP
             </div>
           )}
+          {r.payment_status === 'unpaid' && <Link className="btn red full" to="/wallet">Pay now</Link>}
         </div>
       ))}
       {rides && !rides.length && !error && <p className="muted">No rides yet.</p>}

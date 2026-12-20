@@ -65,7 +65,8 @@ export default function Ride() {
           <span>Cost: <b>{Number(r.total_cost).toFixed(2)} EGP</b></span>
           <span className={`badge ${r.payment_status}`}>{r.payment_status}</span>
         </div>
-        <Link className="btn full" to="/stations">Back to stations</Link>
+        {r.payment_status === 'unpaid' && <Link className="btn red full" to="/wallet">Pay now in Wallet</Link>}
+        <Link className={r.payment_status === 'unpaid' ? 'btn ghost full' : 'btn full'} to="/stations">Back to stations</Link>
       </main>
     );
   }

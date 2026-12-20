@@ -13,6 +13,7 @@ import Ride from './pages/Ride.jsx';
 import History from './pages/History.jsx';
 import Profile from './pages/Profile.jsx';
 import Report from './pages/Report.jsx';
+import Wallet from './pages/Wallet.jsx';
 import AdminStations from './pages/admin/AdminStations.jsx';
 import AdminBikes from './pages/admin/AdminBikes.jsx';
 import AdminReports from './pages/admin/AdminReports.jsx';
@@ -42,6 +43,7 @@ export default function App() {
             <Route path="/history" element={<History />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/report" element={<Report />} />
+            <Route path="/wallet" element={<Wallet />} />
           </Route>
 
           <Route element={<ProtectedRoute role="admin" />}>

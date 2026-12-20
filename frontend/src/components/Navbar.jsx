@@ -9,6 +9,7 @@ const I = {
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
   chart: 'M5 20V10M12 20V4M19 20v-7',
   flag: 'M5 21V4h11l-1.5 4L16 12H5',
+  wallet: 'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zM3 7l2-3h12M16 14h2',
   out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
 };
 const Icon = ({ d }) => (
@@ -37,6 +38,7 @@ export default function Navbar() {
           <Tab to="/bikes" icon="bike" label="Bikes" cls={cls} />
           <Tab to="/ride" icon="ride" label="Ride" cls={cls} />
           <Tab to="/history" icon="history" label="History" cls={cls} />
+          <Tab to="/wallet" icon="wallet" label="Wallet" cls={cls} />
           <Tab to="/profile" icon="user" label="Profile" cls={cls} />
         </>
       )}

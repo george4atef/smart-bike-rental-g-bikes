@@ -57,3 +57,6 @@ input[type="checkbox"] { accent-color: var(--gold); width: 20px; height: 20px; }
 .page > *:nth-child(4) { animation-delay: 90ms; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .page > * { animation: none; } }
+.wallet-balance { display: flex; flex-direction: column; gap: 2px; background: radial-gradient(260px 120px at 100% 0, rgba(184,129,42,.5), transparent 70%), var(--ink-soft); color: #fff; }
+.wallet-balance .muted { color: #cbbf9f; }
+.wallet-balance b { font-size: 2.1rem; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
