@@ -10,5 +10,6 @@ const { authenticate } = require('../middleware/auth');
 router.get('/me', authenticate, ctrl.getMe); // own profile
 router.patch('/me', authenticate, ctrl.updateMe); // update name, phone
 router.get('/me/stats', authenticate, ctrl.getMyStats); // US-22 km, CO2, kcal
+router.post('/me/password', authenticate, ctrl.changePassword); // change own password
 
 module.exports = router;

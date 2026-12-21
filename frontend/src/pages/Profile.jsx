@@ -9,6 +9,10 @@ export default function Profile() {
   const [phone, setPhone] = useState('');
   const [msg, setMsg] = useState('');
   const [error, setError] = useState('');
+  const [pw, setPw] = useState({ current: '', next: '', again: '' });
+  const [pwMsg, setPwMsg] = useState('');
+  const [pwError, setPwError] = useState('');
+  const [pwBusy, setPwBusy] = useState(false);
 
   useEffect(() => {
     client.get('/users/me').then((r) => { setProfile(r.data); setName(r.data.full_name); setPhone(r.data.phone_number || ''); }).catch((e) => setError(errorMessage(e)));
@@ -26,6 +30,23 @@ export default function Profile() {
       setMsg('Profile updated.');
     } catch (err) {
       setError(errorMessage(err));
+    }
+  };
+
+  const changePassword = async (e) => {
+    e.preventDefault();
+    setPwMsg(''); setPwError('');
+    if (pw.next.length < 8) return setPwError('New password must be at least 8 characters.');
+    if (pw.next !== pw.again) return setPwError('The new passwords do not match.');
+    setPwBusy(true);
+    try {
+      await client.post('/users/me/password', { current_password: pw.current, new_password: pw.next });
+      setPw({ current: '', next: '', again: '' });
+      setPwMsg('Password changed. Use it the next time you sign in.');
+    } catch (err) {
+      setPwError(errorMessage(err));
+    } finally {
+      setPwBusy(false);
     }
   };
 
@@ -51,6 +72,22 @@ export default function Profile() {
           {error && <div className="error">{error}</div>}
           <button className="btn full">Save</button>
         </form>
+      )}
+      {profile && (
+        <>
+          <h2>Change password</h2>
+          <form className="card" onSubmit={changePassword}>
+            <label htmlFor="cp">Current password</label>
+            <input id="cp" type="password" autoComplete="current-password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} required />
+            <label htmlFor="np">New password (8+ characters)</label>
+            <input id="np" type="password" autoComplete="new-password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} required />
+            <label htmlFor="np2">Repeat new password</label>
+            <input id="np2" type="password" autoComplete="new-password" value={pw.again} onChange={(e) => setPw({ ...pw, again: e.target.value })} required />
+            {pwMsg && <div className="ok">{pwMsg}</div>}
+            {pwError && <div className="error">{pwError}</div>}
+            <button className="btn full" disabled={pwBusy}>{pwBusy ? 'Saving...' : 'Change password'}</button>
+          </form>
+        </>
       )}
       {!profile && error && <div className="error">{error}</div>}
       <Link className="btn ghost full" to="/report">Report a damaged bike</Link>

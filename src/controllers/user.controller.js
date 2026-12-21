@@ -32,4 +32,13 @@ async function getMyStats(req, res, next) {
   }
 }
 
-module.exports = { getMe, updateMe, getMyStats };
+/** POST /api/users/me/password - JWT. Change own password. */
+async function changePassword(req, res, next) {
+  try {
+    res.json(await userService.changePassword(req.user.id, req.body));
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { getMe, updateMe, getMyStats, changePassword };

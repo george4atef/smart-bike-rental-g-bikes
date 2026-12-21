@@ -1,6 +1,7 @@
 /**
  * The signed-in rider's own profile and ride statistics.
  */
+const bcrypt = require('bcrypt');
 const pool = require('../config/db');
 const HttpError = require('../utils/httpError');
 const { PUBLIC_USER_COLUMNS } = require('./auth.service');
@@ -88,4 +89,30 @@ async function getStats(userId) {
   };
 }
 
-module.exports = { getProfile, updateProfile, getStats };
+/**
+ * Change the signed-in user's password.
+ * The current password must be right, so a stolen token alone cannot lock the
+ * owner out. Only a new bcrypt hash is stored (US-04).
+ *
+ * @throws {HttpError} 400 on a missing or weak password, 401 if the current one is wrong
+ */
+async function changePassword(userId, { current_password, new_password }) {
+  if (!current_password || !new_password) {
+    throw new HttpError(400, 'current_password and new_password are required');
+  }
+  if (String(new_password).length < 8) {
+    throw new HttpError(400, 'New password must be at least 8 characters');
+  }
+  if (current_password === new_password) {
+    throw new HttpError(400, 'New password must be different from the current one');
+  }
+  const { rows } = await pool.query('SELECT password_hash FROM users WHERE user_id = $1', [userId]);
+  if (!rows[0]) throw new HttpError(404, 'User not found');
+  const matches = await bcrypt.compare(String(current_password), rows[0].password_hash);
+  if (!matches) throw new HttpError(401, 'Current password is wrong');
+  const hash = await bcrypt.hash(String(new_password), 10);
+  await pool.query('UPDATE users SET password_hash = $2 WHERE user_id = $1', [userId, hash]);
+  return { message: 'Password changed' };
+}
+
+module.exports = { getProfile, updateProfile, getStats, changePassword };
