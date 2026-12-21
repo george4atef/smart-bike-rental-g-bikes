@@ -18,6 +18,10 @@ pool
   .query('SELECT NOW()')
   .then(() => {
     app.listen(PORT, () => console.log(`API on :${PORT}`));
+    // Release bikes whose 15-minute hold has run out (US-17), even if nobody
+    // is asking for them right now.
+    const { expireStale } = require('./services/reservation.service');
+    setInterval(() => expireStale().catch(() => {}), 30000).unref();
   })
   .catch((err) => {
     console.error('DB connection failed:', err.message);

@@ -266,6 +266,37 @@ then log in again to get a token carrying the new role.
 | PATCH | `/reports/:id/resolve` | admin | US-24 |
 | GET | `/admin/stats` | admin | US-23, US-25 |
 
+### Reservations — `/api/reservations` (rider)
+| Method | Path | Access | User story |
+|---|---|---|---|
+| POST | `/` | rider | US-16 reserve a bike, fee taken from the wallet |
+| GET | `/active` | rider | US-17 the hold in force, with seconds left |
+| GET | `/` | rider | US-17 the rider's reservations |
+| DELETE | `/:id` | rider | US-18 cancel, fee refunded |
+
+A hold lasts 15 minutes. While it lasts only the holder can unlock the bike.
+A hold that runs out is `expired` and the fee is kept. Refunding on cancel is
+an assumption; change it in `reservation.service.js` if the client decides
+otherwise.
+
+### Phone, membership and ID checks
+| Method | Path | Access | User story |
+|---|---|---|---|
+| GET | `/api/phone` | JWT | US-02 is the phone verified |
+| POST | `/api/phone/send-code` | JWT | US-02 make a 6-digit code (returned as `demo_code` outside production; no SMS provider) |
+| POST | `/api/phone/verify` | JWT | US-02 check the code |
+| GET | `/api/users/me/membership` | JWT | US-19, US-20 level, progress, open promotions |
+| POST | `/api/verifications` | JWT | US-05, US-06 submit or retry an ID check |
+| GET | `/api/verifications/me` | JWT | US-05, US-06 own attempts |
+| GET | `/api/verifications/pending` | admin | US-06 queue |
+| PATCH | `/api/verifications/:id` | admin | US-06 pass or fail with a reason |
+| GET/POST | `/api/admin/pricing-rules` | admin | US-23, US-27 |
+| GET/POST/PATCH | `/api/admin/promotions…` | admin | US-20, US-27 |
+| GET/PATCH | `/api/admin/membership-levels…` | admin | US-19, US-27 |
+
+When a ride ends, the biggest active promotion open to the rider's level is
+taken off the fare (US-20). The ride summary returns `discount_percent`.
+
 ### Status codes
 `200` OK · `201` created · `400` bad input or invalid QR · `401` no or bad
 token · `403` wrong role · `404` not found · `409` bike taken, active rental,

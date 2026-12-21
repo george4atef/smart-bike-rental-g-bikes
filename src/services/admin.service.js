@@ -4,9 +4,9 @@ const HttpError = require('../utils/httpError');
 async function listPricingRules() {
   const { rows } = await pool.query(`
     SELECT pricing_rule_id, price_per_minute, reservation_fee,
-           effective_from, set_by_user_id
+           effective_from::text AS effective_from, set_by_user_id
     FROM pricing_rules
-    ORDER BY effective_from DESC
+    ORDER BY pricing_rules.effective_from DESC
   `);
   return rows;
 }
@@ -38,7 +38,7 @@ async function createPricingRule({ price_per_minute, reservation_fee, effective_
 async function listPromotions() {
   const { rows } = await pool.query(`
     SELECT p.promotion_id, p.title, p.description, p.discount_percent,
-           p.valid_from, p.valid_to, p.is_active,
+           p.valid_from::text AS valid_from, p.valid_to::text AS valid_to, p.is_active,
            COALESCE(json_agg(json_build_object(
              'membership_level_id', ml.membership_level_id,
              'name', ml.name,

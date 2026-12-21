@@ -10,6 +10,8 @@ const I = {
   chart: 'M5 20V10M12 20V4M19 20v-7',
   flag: 'M5 21V4h11l-1.5 4L16 12H5',
   wallet: 'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zM3 7l2-3h12M16 14h2',
+  tag: 'M3 12V4h8l10 10-8 8L3 12zM7.5 8.5h.01',
+  id: 'M3 6h18v12H3zM8 11a2 2 0 1 0 0 .01M13 10h5M13 14h5',
   out: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',
 };
 const Icon = ({ d }) => (
@@ -31,6 +33,8 @@ export default function Navbar() {
           <Tab to="/admin/stations" icon="map" label="Stations" cls={cls} />
           <Tab to="/admin/bikes" icon="bike" label="Bikes" cls={cls} />
           <Tab to="/admin/reports" icon="flag" label="Reports" cls={cls} />
+          <Tab to="/admin/pricing" icon="tag" label="Pricing" cls={cls} />
+          <Tab to="/admin/ids" icon="id" label="IDs" cls={cls} />
         </>
       ) : (
         <>
