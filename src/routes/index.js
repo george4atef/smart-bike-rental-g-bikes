@@ -10,6 +10,8 @@ router.use('/auth', require('./auth.routes'));
 router.use('/users', require('./user.routes'));
 router.use('/wallet', require('./wallet.routes'));
 router.use('/verifications', require('./verification.routes'));
+router.use('/reservations', require('./reservation.routes'));
+router.use('/phone', require('./phone.routes'));
 router.use('/stations', require('./station.routes'));
 router.use('/bikes', require('./bike.routes'));
 router.use('/rentals', require('./rental.routes'));

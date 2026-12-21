@@ -10,6 +10,7 @@ const QRCode = require('qrcode');
 
 const pool = require('../config/db');
 const HttpError = require('../utils/httpError');
+const { expireStale } = require('./reservation.service');
 
 const BIKE_STATUSES = ['AVAILABLE', 'RESERVED', 'RENTED', 'MAINTENANCE'];
 const BIKE_TYPES = ['CITY', 'ELECTRIC', 'CARGO'];
@@ -51,6 +52,7 @@ async function list({ status, station_id, type, available } = {}) {
   if (available === 'true') conditions.push(`b.status = 'AVAILABLE'`);
 
   const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+  await expireStale();
 
   const { rows } = await pool.query(
     `SELECT b.bike_id, b.model, b.type, b.status, b.lock_state,
@@ -196,6 +198,8 @@ async function unlockAndStartTrip(bikeId, userId, qrPayload) {
   try {
     await client.query('BEGIN');
 
+    await expireStale(client);
+
     const bike = (
       await client.query('SELECT * FROM bikes WHERE bike_id = $1 FOR UPDATE', [bikeId])
     ).rows[0];
@@ -207,7 +211,17 @@ async function unlockAndStartTrip(bikeId, userId, qrPayload) {
     );
     if (!qr.rowCount) throw new HttpError(400, 'Invalid or expired QR code');
 
-    if (bike.status !== 'AVAILABLE') {
+    // US-17: a reserved bike can only be unlocked by the rider who holds it.
+    let reservationId = null;
+    if (bike.status === 'RESERVED') {
+      const hold = await client.query(
+        `SELECT reservation_id FROM reservations
+         WHERE bike_id = $1 AND user_id = $2 AND status = 'active' FOR UPDATE`,
+        [bikeId, userId],
+      );
+      if (!hold.rowCount) throw new HttpError(409, 'Bike is RESERVED by another rider');
+      reservationId = hold.rows[0].reservation_id;
+    } else if (bike.status !== 'AVAILABLE') {
       throw new HttpError(409, `Bike is ${bike.status}`);
     }
 
@@ -242,11 +256,16 @@ async function unlockAndStartTrip(bikeId, userId, qrPayload) {
     );
 
     const rental = await client.query(
-      `INSERT INTO rentals (user_id, bike_id, pricing_rule_id, start_station_id, unlocked_at)
-       VALUES ($1, $2, $3, $4, NOW())
+      `INSERT INTO rentals (user_id, bike_id, pricing_rule_id, start_station_id, unlocked_at, reservation_id)
+       VALUES ($1, $2, $3, $4, NOW(), $5)
        RETURNING rental_id, user_id, bike_id, start_station_id, unlocked_at, payment_status`,
-      [userId, bikeId, pricingRuleId, startStationId],
+      [userId, bikeId, pricingRuleId, startStationId, reservationId],
     );
+    if (reservationId) {
+      await client.query(`UPDATE reservations SET status = 'used' WHERE reservation_id = $1`, [
+        reservationId,
+      ]);
+    }
 
     await client.query('COMMIT');
 

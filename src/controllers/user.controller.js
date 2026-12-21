@@ -41,4 +41,13 @@ async function changePassword(req, res, next) {
   }
 }
 
-module.exports = { getMe, updateMe, getMyStats, changePassword };
+/** GET /api/users/me/membership - JWT. Level, progress and open promotions. */
+async function getMyMembership(req, res, next) {
+  try {
+    res.json(await require('../services/membership.service').summary(req.user.id));
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { getMe, updateMe, getMyStats, changePassword, getMyMembership };

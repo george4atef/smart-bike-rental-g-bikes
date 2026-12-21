@@ -18,6 +18,8 @@ import AdminStations from './pages/admin/AdminStations.jsx';
 import AdminBikes from './pages/admin/AdminBikes.jsx';
 import AdminReports from './pages/admin/AdminReports.jsx';
 import AdminStats from './pages/admin/AdminStats.jsx';
+import AdminPricing from './pages/admin/AdminPricing.jsx';
+import AdminVerifications from './pages/admin/AdminVerifications.jsx';
 
 function Home() {
   const { user } = useAuth();
@@ -51,6 +53,8 @@ export default function App() {
             <Route path="/admin/bikes" element={<AdminBikes />} />
             <Route path="/admin/reports" element={<AdminReports />} />
             <Route path="/admin/stats" element={<AdminStats />} />
+            <Route path="/admin/pricing" element={<AdminPricing />} />
+            <Route path="/admin/ids" element={<AdminVerifications />} />
           </Route>
 
           <Route path="*" element={<Home />} />

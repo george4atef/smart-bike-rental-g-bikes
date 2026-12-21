@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import client, { errorMessage } from '../api/client.js';
+import Membership from '../components/Membership.jsx';
+import PhoneVerify from '../components/PhoneVerify.jsx';
+import IdVerify from '../components/IdVerify.jsx';
 
 export default function Profile() {
   const [profile, setProfile] = useState(null);
@@ -72,6 +75,14 @@ export default function Profile() {
           {error && <div className="error">{error}</div>}
           <button className="btn full">Save</button>
         </form>
+      )}
+      {profile && (
+        <>
+          <Membership />
+          <h2>Verification</h2>
+          <PhoneVerify key={profile.phone_number} />
+          <IdVerify />
+        </>
       )}
       {profile && (
         <>

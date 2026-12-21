@@ -7,6 +7,7 @@
  */
 const pool = require('../config/db');
 const HttpError = require('../utils/httpError');
+const { bestDiscountPercent } = require('./membership.service');
 const {
   resolveDistanceKm,
   co2SavedGrams,
@@ -89,7 +90,11 @@ async function endRental(rentalId, userId, { end_station_id, distance_km }) {
         ).rows[0]
       : null;
     const pricePerMinute = pricing ? Number(pricing.price_per_minute) : 0;
-    const cost = Math.round(Math.ceil(minutes) * pricePerMinute * 100) / 100;
+    // US-20: the best promotion open to the rider's level takes its
+    // percentage off the fare.
+    const discountPercent = await bestDiscountPercent(client, userId);
+    const fullFare = Math.ceil(minutes) * pricePerMinute;
+    const cost = Math.round(fullFare * (1 - discountPercent / 100) * 100) / 100;
 
     // US-12: pay from the wallet if it covers the fare, otherwise the ride
     // is left unpaid and US-13 blocks the next one until it is settled.
@@ -141,6 +146,7 @@ async function endRental(rentalId, userId, { end_station_id, distance_km }) {
     return {
       rental: updated.rows[0],
       duration_minutes: Math.round(minutes),
+      discount_percent: discountPercent,
       lock: { command: 'LOCK' },
     };
   } catch (err) {

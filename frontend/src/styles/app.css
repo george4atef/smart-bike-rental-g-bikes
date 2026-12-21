@@ -88,3 +88,21 @@ main.page:not(.auth) > h1:first-child::after { background: var(--gold); width: 4
 .map { box-shadow: var(--shadow); }
 .btn.ghost { background: var(--white); }
 @media (min-width: 700px) { main.page { max-width: 640px; } }
+
+/* Reservations, verification, membership */
+.card.reserve { background: var(--ink); color: #fff; border-color: var(--ink); border-left: 4px solid var(--gold); }
+.card.reserve .muted { color: rgba(255,255,255,.65); }
+.countdown { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--gold); letter-spacing: -.02em; }
+.actions { display: flex; flex-direction: column; gap: 8px; }
+.card.row .actions .btn { min-width: 108px; }
+.level { display: inline-block; background: var(--gold-soft); color: var(--gold-dark); font-weight: 800; border-radius: 999px; padding: 4px 14px; }
+.progress { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 10px 0 6px; }
+.progress > i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-dark)); border-radius: 99px; transition: width 400ms var(--ease-out); }
+.promo { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 10px; }
+.promo b.pct { color: var(--gold-dark); }
+.badge.passed, .badge.verified, .badge.used { background: #dff1e1; color: #1d6b2a; }
+.badge.failed, .badge.expired { background: #fdecec; color: var(--red); }
+.badge.pending, .badge.active, .badge.cancelled { background: #fff1d6; color: #8a5d00; }
+.inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.inline input { flex: 1; min-width: 90px; }
+@media (prefers-reduced-motion: reduce) { .progress > i { transition: none; } }

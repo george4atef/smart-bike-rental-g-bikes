@@ -36,6 +36,11 @@ User stories are taken from the Milestone 3 route comments.
 | Admin: bikes | /admin/bikes | GET/POST /api/bikes, PATCH /api/bikes/:id/status | admin | US-24, US-25 | Habiba Ahmed Gharabawy |
 | Admin: reports | /admin/reports | GET /api/reports, PATCH /api/reports/:id/resolve | admin | US-24 | Habiba Ahmed Gharabawy |
 | Admin: statistics | /admin/stats | GET /api/admin/stats | admin | US-23, US-25 | Habiba Ahmed Gharabawy |
+| Bikes: reserve, countdown, cancel | /bikes | POST /api/reservations, GET /api/reservations/active, DELETE /api/reservations/:id | rider | US-16, US-17, US-18 | George Atef |
+| Profile: membership, phone code, ID check | /profile | GET /api/users/me/membership, /api/phone/*, /api/verifications | rider | US-02, US-05, US-06, US-19, US-20 | George Atef |
+| Wallet | /wallet | GET /api/wallet, POST /api/wallet/top-up, POST /api/wallet/pay/:id | rider | US-10, US-12, US-13 | George Atef |
+| Admin: pricing and offers | /admin/pricing | /api/admin/pricing-rules, /promotions, /membership-levels | admin | US-19, US-20, US-23, US-27 | George Atef |
+| Admin: ID checks | /admin/ids | GET /api/verifications/pending, PATCH /api/verifications/:id | admin | US-06 | George Atef |
 | Offline page | /offline.html | none (static) | public | PWA | Mohamed Ehab Askander |
 
 ## Structure
